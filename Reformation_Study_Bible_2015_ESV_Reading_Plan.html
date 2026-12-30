@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全年读经计划</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            position: relative;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #4b6cb7, #182848);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #182848;
+            font-size: 24px;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #182848, #4b6cb7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 15px;
+        }
+        
+        .date-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .date-selector {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+        
+        .date-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .date-input:focus {
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.2);
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            background: linear-gradient(90deg, #4b6cb7, #182848);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            width: 100%;
+        }
+        
+        @media (min-width: 768px) {
+            .btn {
+                width: auto;
+                min-width: 120px;
+            }
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+        
+        .reading-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+        }
+        
+        .date-display {
+            font-size: 20px;
+            color: #182848;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .date-display::before {
+            content: '📅';
+            font-size: 18px;
+        }
+        
+        .today-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .verse-section {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px dashed #eaeaea;
+        }
+        
+        .verse-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .verse-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #4b6cb7;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .verse-title.old-testament::before {
+            content: '📖';
+        }
+        
+        .verse-title.new-testament::before {
+            content: '✝️';
+        }
+        
+        .verse-title.psalm::before {
+            content: '🎵';
+        }
+        
+        .verse-content {
+            font-size: 18px;
+            color: #333;
+            padding-left: 26px;
+            line-height: 1.8;
+            word-break: break-word;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .share-btn {
+            background: linear-gradient(90deg, #FF8C00, #FFA500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .share-btn::before {
+            content: '📋';
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            padding: 12px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+        
+        .nav-btn:active {
+            background: #e0e0e0;
+        }
+        
+        .nav-btn.prev::before {
+            content: '◀';
+        }
+        
+        .nav-btn.next::after {
+            content: '▶';
+        }
+        
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            left: 20px;
+            padding: 15px 20px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+            text-align: center;
+            pointer-events: none;
+        }
+        
+        .message.show {
+            opacity: 1;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eaeaea;
+            color: #777;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+                border-radius: 12px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .date-display {
+                font-size: 18px;
+            }
+            
+            .verse-title {
+                font-size: 17px;
+            }
+            
+            .verse-content {
+                font-size: 17px;
+                padding-left: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>全年读经计划</h1>
+            <p class="subtitle">每日阅读旧约与新约，灵命日日增长</p>
+        </header>
+        
+        <div class="date-selector">
+            <input type="date" id="datePicker" class="date-input">
+            <button id="todayBtn" class="btn">返回今日</button>
+        </div>
+        
+        <div class="reading-card">
+            <div class="date-display">
+                <span id="displayDate">加载中...</span>
+                <span id="todayBadge" class="today-badge">今日</span>
+            </div>
+            
+            <div class="verse-section">
+                <div class="verse-title old-testament">旧约</div>
+                <div class="verse-content" id="oldTestament">加载中...</div>
+            </div>
+            
+            <div class="verse-section">
+                <div class="verse-title new-testament">新约</div>
+                <div class="verse-content" id="newTestament">加载中...</div>
+            </div>
+            
+            <div class="verse-section" id="psalmSection" style="display: none;">
+                <div class="verse-title psalm">诗篇</div>
+                <div class="verse-content" id="psalm"></div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button id="prevDay" class="nav-btn prev">前一天</button>
+            <button id="nextDay" class="nav-btn next">后一天</button>
+        </div>
+        
+        <div class="actions">
+            <button id="shareBtn" class="btn share-btn">分享今日读经内容</button>
+        </div>
+        
+        <footer>
+            <p>全年读经计划 | 天天靠主得力</p>
+            <p>本计划包含全年366天（含2月29日），每天阅读旧约和新约各一段</p>
+        </footer>
+    </div>
+    
+    <div id="message" class="message">读经内容已复制到剪贴板！</div>
+
+    <script>
+        // 完整读经计划数据 (来自 RSBRP.txt，按月-日索引，每年通用)
+        const readingPlan = {
+            // JANUARY (31天)
+            "01-01": { old: "Genesis 1-2", new: "Matthew 1" },
+            "01-02": { old: "Genesis 3-4", new: "Matthew 2" },
+            "01-03": { old: "Genesis 5-7", new: "Matthew 3" },
+            "01-04": { old: "Genesis 8-10", new: "Matthew 4" },
+            "01-05": { old: "Genesis 11-13", new: "Matthew 5" },
+            "01-06": { old: "Genesis 14-16", new: "Matthew 6:1-18" },
+            "01-07": { old: "Genesis 17-19", new: "Matthew 6:19-34" },
+            "01-08": { old: "Genesis 20-22", new: "Matthew 7" },
+            "01-09": { old: "Genesis 23-24", new: "Matthew 8" },
+            "01-10": { old: "Genesis 25-26", new: "Matthew 9" },
+            "01-11": { old: "Genesis 27-28", new: "Matthew 10" },
+            "01-12": { old: "Genesis 29-30", new: "Matthew 11" },
+            "01-13": { old: "Genesis 31-33", new: "Matthew 12:1-21" },
+            "01-14": { old: "Genesis 34-35", new: "Matthew 12:22-50" },
+            "01-15": { old: "Genesis 36-37", new: "Matthew 13:1-30" },
+            "01-16": { old: "Genesis 38-40", new: "Matthew 13:31-58" },
+            "01-17": { old: "Genesis 41-42", new: "Matthew 14:1-21" },
+            "01-18": { old: "Genesis 43-44", new: "Matthew 14:22-36" },
+            "01-19": { old: "Genesis 45-46", new: "Matthew 15:1-20" },
+            "01-20": { old: "Genesis 47-48", new: "Matthew 15:21-39" },
+            "01-21": { old: "Genesis 49-50", new: "Matthew 16:1-12" },
+            "01-22": { old: "Exodus 1-3", new: "Matthew 16:13-28" },
+            "01-23": { old: "Exodus 4-6", new: "Matthew 17:1-13" },
+            "01-24": { old: "Exodus 7-9", new: "Matthew 17:14-27" },
+            "01-25": { old: "Exodus 10-12", new: "Matthew 18:1-20" },
+            "01-26": { old: "Exodus 13-14", new: "Matthew 18:21-35" },
+            "01-27": { old: "Exodus 15-16", new: "Matthew 19:1-15" },
+            "01-28": { old: "Exodus 17-19", new: "Matthew 19:16-30" },
+            "01-29": { old: "Exodus 20-22", new: "Matthew 20:1-16" },
+            "01-30": { old: "Exodus 23-25", new: "Matthew 20:17-34" },
+            "01-31": { old: "Exodus 26-28", new: "Matthew 21:1-22" },
+
+            // FEBRUARY (29天)
+            "02-01": { old: "Exodus 29-30", new: "Matthew 21:23-46" },
+            "02-02": { old: "Exodus 31-33", new: "Matthew 22:1-22" },
+            "02-03": { old: "Exodus 34-35", new: "Matthew 22:23-46" },
+            "02-04": { old: "Exodus 36-38", new: "Matthew 23:1-22" },
+            "02-05": { old: "Exodus 39-40", new: "Matthew 23:23-39" },
+            "02-06": { old: "Leviticus 1-2", new: "Matthew 24:1-28" },
+            "02-07": { old: "Leviticus 3-4", new: "Matthew 24:29-51" },
+            "02-08": { old: "Leviticus 5-6", new: "Matthew 25:1-30" },
+            "02-09": { old: "Leviticus 7-8", new: "Matthew 25:31-46" },
+            "02-10": { old: "Leviticus 9-11", new: "Matthew 26:1-35" },
+            "02-11": { old: "Leviticus 12-13", new: "Matthew 26: 36-75" },
+            "02-12": { old: "Leviticus 14-15", new: "Matthew 27: 1-31" },
+            "02-13": { old: "Leviticus 16-17", new: "Matthew 27: 32-66" },
+            "02-14": { old: "Leviticus 18-19", new: "Matthew 28" },
+            "02-15": { old: "Leviticus 20-21", new: "Mark 1:1-20" },
+            "02-16": { old: "Leviticus 22-23", new: "Mark 1:21-45" },
+            "02-17": { old: "Leviticus 24-25", new: "Mark 2" },
+            "02-18": { old: "Leviticus 26-27", new: "Mark 3" },
+            "02-19": { old: "Numbers 1-2", new: "Mark 4:1-20" },
+            "02-20": { old: "Numbers 3-4", new: "Mark 4:21-41" },
+            "02-21": { old: "Numbers 5-6", new: "Mark 5:1-20" },
+            "02-22": { old: "Numbers 7-8", new: "Mark 5:21-43" },
+            "02-23": { old: "Numbers 9-11", new: "Mark 6:1-29" },
+            "02-24": { old: "Numbers 12-14", new: "Mark 6:30-56" },
+            "02-25": { old: "Numbers 15-17", new: "Mark 7:1-13" },
+            "02-26": { old: "Numbers 18-20", new: "Mark 7:14-37" },
+            "02-27": { old: "Numbers 21-22", new: "Mark 8:1-21" },
+            "02-28": { old: "Numbers 23-25", new: "Mark 8:22-9:1" },
+            "02-29": { old: "Numbers 26-27", new: "Mark 9:2-29" },
+
+            // MARCH (31天)
+            "03-01": { old: "Numbers 28-29", new: "Mark 9:30-50" },
+            "03-02": { old: "Numbers 30-31", new: "Mark 10:1-31" },
+            "03-03": { old: "Numbers 32-33", new: "Mark 10:32-52" },
+            "03-04": { old: "Numbers 34-36", new: "Mark 11:1-14" },
+            "03-05": { old: "Deuteronomy 1-2", new: "Mark 11:15-33" },
+            "03-06": { old: "Deuteronomy 3-4", new: "Mark 12:1-27" },
+            "03-07": { old: "Deuteronomy 5-7", new: "Mark 12:28-44" },
+            "03-08": { old: "Deuteronomy 8-10", new: "Mark 13:1-13" },
+            "03-09": { old: "Deuteronomy 11-13", new: "Mark 13:14-37" },
+            "03-10": { old: "Deuteronomy 14-16", new: "Mark 14:1-25" },
+            "03-11": { old: "Deuteronomy 17-19", new: "Mark 14:26-52" },
+            "03-12": { old: "Deuteronomy 20-22", new: "Mark 14:53-72" },
+            "03-13": { old: "Deuteronomy 23-26", new: "Mark 15:1-20" },
+            "03-14": { old: "Deuteronomy 27-28", new: "Mark 15:21-47" },
+            "03-15": { old: "Deuteronomy 29-31", new: "Mark 16" },
+            "03-16": { old: "Deuteronomy 32", new: "Luke 1:1-38" },
+            "03-17": { old: "Deuteronomy 33-34", new: "Luke 1:39-56" },
+            "03-18": { old: "Joshua 1-2", new: "Luke 1:57-80" },
+            "03-19": { old: "Joshua 3-4", new: "Luke 2:1-21" },
+            "03-20": { old: "Joshua 5-6", new: "Luke 2:22-52" },
+            "03-21": { old: "Joshua 7-8", new: "Luke 3" },
+            "03-22": { old: "Joshua 9-10", new: "Luke 4:1-30" },
+            "03-23": { old: "Joshua 11-12", new: "Luke 4:31-44" },
+            "03-24": { old: "Joshua 13-14", new: "Luke 5:1-16" },
+            "03-25": { old: "Joshua 15-17", new: "Luke 5:17-39" },
+            "03-26": { old: "Joshua 18-20", new: "Luke 6:1-26" },
+            "03-27": { old: "Joshua 21-22", new: "Luke 6:27-49" },
+            "03-28": { old: "Joshua 23-24", new: "Luke 7:1-35" },
+            "03-29": { old: "Judges 1-3", new: "Luke 7:36-50" },
+            "03-30": { old: "Judges 4-5", new: "Luke 8:1-25" },
+            "03-31": { old: "Judges 6-7", new: "Luke 8:26-56" },
+
+            // APRIL (30天)
+            "04-01": { old: "Judges 8-9", new: "Luke 9:1-27" },
+            "04-02": { old: "Judges 10-12", new: "Luke 9:28-62" },
+            "04-03": { old: "Judges 13-15", new: "Luke 10:1-24" },
+            "04-04": { old: "Judges 16-18", new: "Luke 10:25-42" },
+            "04-05": { old: "Judges 19-21", new: "Luke 11:1-26" },
+            "04-06": { old: "Ruth 1-2", new: "Luke 11:27-54" },
+            "04-07": { old: "Ruth 3-4", new: "Luke 12:1-34" },
+            "04-08": { old: "1 Samuel 1-2", new: "Luke 12:35-59" },
+            "04-09": { old: "1 Samuel 3-6", new: "Luke 13:1-21" },
+            "04-10": { old: "1 Samuel 7-9", new: "Luke 13:22-35" },
+            "04-11": { old: "1 Samuel 10-12", new: "Luke 14:1-24" },
+            "04-12": { old: "1 Samuel 13-14", new: "Luke 14:25-35" },
+            "04-13": { old: "1 Samuel 15-16", new: "Luke 15:1-10" },
+            "04-14": { old: "1 Samuel 17-18", new: "Luke 15:11-32" },
+            "04-15": { old: "1 Samuel 19-20", new: "Luke 16:1-13" },
+            "04-16": { old: "1 Samuel 21-23", new: "Luke 16:14-31" },
+            "04-17": { old: "1 Samuel 24-25", new: "Luke 17:1-19" },
+            "04-18": { old: "1 Samuel 26-28", new: "Luke 17:20-37" },
+            "04-19": { old: "1 Samuel 29-31", new: "Luke 18:1-17" },
+            "04-20": { old: "2 Samuel 1-3", new: "Luke 18:18-43" },
+            "04-21": { old: "2 Samuel 4-6", new: "Luke 19: 1-27" },
+            "04-22": { old: "2 Samuel 7-10", new: "Luke 19:28-48" },
+            "04-23": { old: "2 Samuel 11-12", new: "Luke 20:1-26" },
+            "04-24": { old: "2 Samuel 13-14", new: "Luke 20:27-47" },
+            "04-25": { old: "2 Samuel 15-16", new: "Luke 21:1-19" },
+            "04-26": { old: "2 Samuel 17-18", new: "Luke 21:20-38" },
+            "04-27": { old: "2 Samuel 19-20", new: "Luke 22:1-23" },
+            "04-28": { old: "2 Samuel 21-22", new: "Luke 22:24-46" },
+            "04-29": { old: "2 Samuel 23-24", new: "Luke 22:47-71" },
+            "04-30": { old: "1 Kings 1-2", new: "Luke 23:1-25" },
+
+            // MAY (31天)
+            "05-01": { old: "1 Kings 3-5", new: "Luke 23:26-43" },
+            "05-02": { old: "1 Kings 6-7", new: "Luke 23:44-56" },
+            "05-03": { old: "1 Kings 8-9", new: "Luke 24:1-12" },
+            "05-04": { old: "1 Kings 10-12", new: "Luke 24:13-35" },
+            "05-05": { old: "1 Kings 13-14", new: "Luke 24:36-53" },
+            "05-06": { old: "1 Kings 15-16", new: "John 1:1-28" },
+            "05-07": { old: "1 Kings 17-18", new: "John 1:29-51" },
+            "05-08": { old: "1 Kings 19-20", new: "John 2" },
+            "05-09": { old: "1 Kings 21-22", new: "John 3:1-21" },
+            "05-10": { old: "2 Kings 1-3", new: "John 3:22-36" },
+            "05-11": { old: "2 Kings 4-5", new: "John 4:1-26" },
+            "05-12": { old: "2 Kings 6-8", new: "John 4:27-54" },
+            "05-13": { old: "2 Kings 9-11", new: "John 5:1-29" },
+            "05-14": { old: "2 Kings 12-14", new: "John 5:30-47" },
+            "05-15": { old: "2 Kings 15-17", new: "John 6:1-21" },
+            "05-16": { old: "2 Kings 18-19", new: "John 6:22-59" },
+            "05-17": { old: "2 Kings 20-22", new: "John 6:60-71" },
+            "05-18": { old: "2 Kings 23-25", new: "John 7:1-24" },
+            "05-19": { old: "1 Chronicles 1-2", new: "John 7:25-52" },
+            "05-20": { old: "1 Chronicles 3-5", new: "John 7:53-8:11" },
+            "05-21": { old: "1 Chronicles 6-7", new: "John 8: 12-38" },
+            "05-22": { old: "1 Chronicles 8-10", new: "John 8:39-59" },
+            "05-23": { old: "1 Chronicles 11-13", new: "John 9:1-23" },
+            "05-24": { old: "1 Chronicles 14-16", new: "John 9:24-41" },
+            "05-25": { old: "1 Chronicles 17-19", new: "John 10:1-21" },
+            "05-26": { old: "1 Chronicles 20-22", new: "John 10:22-42" },
+            "05-27": { old: "1 Chronicles 23-25", new: "John 11:1-27" },
+            "05-28": { old: "1 Chronicles 26-27", new: "John 11:28-44" },
+            "05-29": { old: "1 Chronicles 28-29", new: "John 11:45-57" },
+            "05-30": { old: "2 Chronicles 1-4", new: "John 12:1-19" },
+            "05-31": { old: "2 Chronicles 5-7", new: "John 12:20-50" },
+
+            // JUNE (30天)
+            "06-01": { old: "2 Chronicles 8-11", new: "John 13:1-20" },
+            "06-02": { old: "2 Chronicles 12-16", new: "John 13:21-38" },
+            "06-03": { old: "2 Chronicles 17-19", new: "John 14" },
+            "06-04": { old: "2 Chronicles 20-21", new: "John 15" },
+            "06-05": { old: "2 Chronicles 22-24", new: "John 16" },
+            "06-06": { old: "2 Chronicles 25-26", new: "John 17" },
+            "06-07": { old: "2 Chronicles 27-28", new: "John 18:1-18" },
+            "06-08": { old: "2 Chronicles 29-31", new: "John 18:19-40" },
+            "06-09": { old: "2 Chronicles 32-33", new: "John 19:1-16a" },
+            "06-10": { old: "2 Chronicles 34-36", new: "John 19:16b-42" },
+            "06-11": { old: "Ezra 1-3", new: "John 20" },
+            "06-12": { old: "Ezra 4-6", new: "John 21" },
+            "06-13": { old: "Ezra 7-8", new: "Acts 1" },
+            "06-14": { old: "Ezra 9-10", new: "Acts 2:1-13" },
+            "06-15": { old: "Nehemiah 1-3", new: "Acts 2:14-47" },
+            "06-16": { old: "Nehemiah 4-6", new: "Acts 3" },
+            "06-17": { old: "Nehemiah 7-8", new: "Acts 4:1-22" },
+            "06-18": { old: "Nehemiah 9-10", new: "Acts 4:23-37" },
+            "06-19": { old: "Nehemiah 11-13", new: "Acts 5:1-16" },
+            "06-20": { old: "Esther 1-3", new: "Acts 5:17-42" },
+            "06-21": { old: "Esther 4-7", new: "Acts 6" },
+            "06-22": { old: "Esther 8-10", new: "Acts 7:1-22" },
+            "06-23": { old: "Job 1-3", new: "Acts 7:23-34" },
+            "06-24": { old: "Job 4-6", new: "Acts 7:35-60" },
+            "06-25": { old: "Job 7-9", new: "Acts 8:1-25" },
+            "06-26": { old: "Job 10-12", new: "Acts 8:26-40" },
+            "06-27": { old: "Job 13-15", new: "Acts 9:1-22" },
+            "06-28": { old: "Job 16-18", new: "Acts 9:23-43" },
+            "06-29": { old: "Job 19-20", new: "Acts 10:1-29" },
+            "06-30": { old: "Job 21-23", new: "Acts 10:30-48" },
+
+            // JULY (31天)
+            "07-01": { old: "Job 24-26", new: "Acts 11" },
+            "07-02": { old: "Job 27-28", new: "Acts 12" },
+            "07-03": { old: "Job 29-30", new: "Acts 13:1-25" },
+            "07-04": { old: "Job 31-32", new: "Acts 13:26-52" },
+            "07-05": { old: "Job 33-35", new: "Acts 14" },
+            "07-06": { old: "Job 36-38", new: "Acts 15:1-21" },
+            "07-07": { old: "Job 39-40", new: "Acts 15:22-41" },
+            "07-08": { old: "Job 41-42", new: "Acts 16:1-15" },
+            "07-09": { old: "Psalms 1-3", new: "Acts 16:16-40" },
+            "07-10": { old: "Psalms 4-6", new: "Acts 17:1-15" },
+            "07-11": { old: "Psalms 7-9", new: "Acts 17:16-34" },
+            "07-12": { old: "Psalms 10-13", new: "Acts 18" },
+            "07-13": { old: "Psalms 14-17", new: "Acts 19:1-20" },
+            "07-14": { old: "Psalm 18", new: "Acts 19:21-41" },
+            "07-15": { old: "Psalms 19-21", new: "Acts 20:1-16" },
+            "07-16": { old: "Psalms 22-24", new: "Acts 20:17-38" },
+            "07-17": { old: "Psalms 25-27", new: "Acts 21:1-16" },
+            "07-18": { old: "Psalms 28-30", new: "Acts 21:17-36" },
+            "07-19": { old: "Psalms 31-33", new: "Acts 21:37-22:21" },
+            "07-20": { old: "Psalms 34-35", new: "Acts 22:22-23:11" },
+            "07-21": { old: "Psalms 36-37", new: "Acts 23:12-35" },
+            "07-22": { old: "Psalms 38-40", new: "Acts 24" },
+            "07-23": { old: "Psalms 41-43", new: "Acts 25" },
+            "07-24": { old: "Psalms 44-45", new: "Acts 26" },
+            "07-25": { old: "Psalms 46-49", new: "Acts 27:1-20" },
+            "07-26": { old: "Psalms 50-52", new: "Acts 27:21-44" },
+            "07-27": { old: "Psalms 53-55", new: "Acts 28:1-16" },
+            "07-28": { old: "Psalms 56-58", new: "Acts 28:17-31" },
+            "07-29": { old: "Psalms 59-61", new: "Romans 1" },
+            "07-30": { old: "Psalms 62-64", new: "Romans 2" },
+            "07-31": { old: "Psalms 65-66", new: "Romans 3" },
+
+            // AUGUST (31天)
+            "08-01": { old: "Psalms 67-68", new: "Romans 4" },
+            "08-02": { old: "Psalms 69-70", new: "Romans 5" },
+            "08-03": { old: "Psalms 71-72", new: "Romans 6" },
+            "08-04": { old: "Psalms 73-74", new: "Romans 7" },
+            "08-05": { old: "Psalms 75-77", new: "Romans 8:1-17" },
+            "08-06": { old: "Psalm 78", new: "Romans 8:18-39" },
+            "08-07": { old: "Psalms 79-81", new: "Romans 9" },
+            "08-08": { old: "Psalms 82-85", new: "Romans 10" },
+            "08-09": { old: "Psalms 86-88", new: "Romans 11" },
+            "08-10": { old: "Psalms 89-90", new: "Romans 12" },
+            "08-11": { old: "Psalms 91-94", new: "Romans 13" },
+            "08-12": { old: "Psalms 95-98", new: "Romans 14" },
+            "08-13": { old: "Psalms 99-102", new: "Romans 15:1-13" },
+            "08-14": { old: "Psalms 103-104", new: "Romans 15:14-33" },
+            "08-15": { old: "Psalms 105-106", new: "Romans 16" },
+            "08-16": { old: "Psalms 107-108", new: "1 Corinthians 1:1-17" },
+            "08-17": { old: "Psalms 109-110", new: "1 Corinthians 1:18-31" },
+            "08-18": { old: "Psalms 111-115", new: "1 Corinthians 2" },
+            "08-19": { old: "Psalms 116-118", new: "1 Corinthians 3" },
+            "08-20": { old: "Psalm 119:1-48", new: "1 Corinthians 4" },
+            "08-21": { old: "Psalm 119:49-88", new: "1 Corinthians 5" },
+            "08-22": { old: "Psalm 119:89-128", new: "1 Corinthians 6" },
+            "08-23": { old: "Psalm 119:129-176", new: "1 Corinthians 7:1-24" },
+            "08-24": { old: "Psalms 120-124", new: "1 Corinthians 7:25-40" },
+            "08-25": { old: "Psalms 125-129", new: "1 Corinthians 8" },
+            "08-26": { old: "Psalms 130-133", new: "1 Corinthians 9" },
+            "08-27": { old: "Psalms 134-136", new: "1 Corinthians 10" },
+            "08-28": { old: "Psalms 137-139", new: "1 Corinthians 11:1-16" },
+            "08-29": { old: "Psalms 140-143", new: "1 Corinthians 11:17-34" },
+            "08-30": { old: "Psalms 144-146", new: "1 Corinthians 12" },
+            "08-31": { old: "Psalms 147-150", new: "1 Corinthians 13" },
+
+            // SEPTEMBER (30天)
+            "09-01": { old: "Proverbs 1-2", new: "1 Corinthians 14:1-19" },
+            "09-02": { old: "Proverbs 3-4", new: "1 Corinthians 14:20-40" },
+            "09-03": { old: "Proverbs 5-6", new: "1 Corinthians 15:1-11" },
+            "09-04": { old: "Proverbs 7-8", new: "1 Corinthians 15:12-34" },
+            "09-05": { old: "Proverbs 9-10", new: "1 Corinthians 15:35-58" },
+            "09-06": { old: "Proverbs 11-12", new: "1 Corinthians 16" },
+            "09-07": { old: "Proverbs 13-14", new: "2 Corinthians 1" },
+            "09-08": { old: "Proverbs 15-16", new: "2 Corinthians 2" },
+            "09-09": { old: "Proverbs 17-18", new: "2 Corinthians 3" },
+            "09-10": { old: "Proverbs 19-20", new: "2 Corinthians 4" },
+            "09-11": { old: "Proverbs 21-22", new: "2 Corinthians 5" },
+            "09-12": { old: "Proverbs 23-24", new: "2 Corinthians 6" },
+            "09-13": { old: "Proverbs 25-26", new: "2 Corinthians 7" },
+            "09-14": { old: "Proverbs 27-28", new: "2 Corinthians 8" },
+            "09-15": { old: "Proverbs 29-31", new: "2 Corinthians 9" },
+            "09-16": { old: "Ecclesiastes 1-3", new: "2 Corinthians 10" },
+            "09-17": { old: "Ecclesiastes 4-6", new: "2 Corinthians 11:1-15" },
+            "09-18": { old: "Ecclesiastes 7-9", new: "2 Corinthians 11:16-33" },
+            "09-19": { old: "Ecclesiastes 10-12", new: "2 Corinthians 12" },
+            "09-20": { old: "Song 1-2", new: "2 Corinthians 13" },
+            "09-21": { old: "Song 3-5", new: "Galatians 1" },
+            "09-22": { old: "Song 6-8", new: "Galatians 2" },
+            "09-23": { old: "Isaiah 1-2", new: "Galatians 3" },
+            "09-24": { old: "Isaiah 3-5", new: "Galatians 4" },
+            "09-25": { old: "Isaiah 6-8", new: "Galatians 5" },
+            "09-26": { old: "Isaiah 9-10", new: "Galatians 6" },
+            "09-27": { old: "Isaiah 11-13", new: "Ephesians 1" },
+            "09-28": { old: "Isaiah 14-16", new: "Ephesians 2" },
+            "09-29": { old: "Isaiah 17-19", new: "Ephesians 3" },
+            "09-30": { old: "Isaiah 20-23", new: "Ephesians 4" },
+
+            // OCTOBER (31天)
+            "10-01": { old: "Isaiah 24-26", new: "Ephesians 5" },
+            "10-02": { old: "Isaiah 27-28", new: "Ephesians 6" },
+            "10-03": { old: "Isaiah 29-30", new: "Philippians 1" },
+            "10-04": { old: "Isaiah 31-33", new: "Philippians 2" },
+            "10-05": { old: "Isaiah 34-36", new: "Philippians 3" },
+            "10-06": { old: "Isaiah 37-38", new: "Philippians 4" },
+            "10-07": { old: "Isaiah 39-40", new: "Colossians 1" },
+            "10-08": { old: "Isaiah 41-42", new: "Colossians 2" },
+            "10-09": { old: "Isaiah 43-44", new: "Colossians 3" },
+            "10-10": { old: "Isaiah 45-47", new: "Colossians 4" },
+            "10-11": { old: "Isaiah 48-49", new: "1 Thessalonians 1" },
+            "10-12": { old: "Isaiah 50-52", new: "1 Thessalonians 2" },
+            "10-13": { old: "Isaiah 53-55", new: "1 Thessalonians 3" },
+            "10-14": { old: "Isaiah 56-58", new: "1 Thessalonians 4" },
+            "10-15": { old: "Isaiah 59-61", new: "1 Thessalonians 5" },
+            "10-16": { old: "Isaiah 62-64", new: "2 Thessalonians 1" },
+            "10-17": { old: "Isaiah 65-66", new: "2 Thessalonians 2" },
+            "10-18": { old: "Jeremiah 1-2", new: "2 Thessalonians 3" },
+            "10-19": { old: "Jeremiah 3-4", new: "1 Timothy 1" },
+            "10-20": { old: "Jeremiah 5-6", new: "1 Timothy 2" },
+            "10-21": { old: "Jeremiah 7-8", new: "1 Timothy 3" },
+            "10-22": { old: "Jeremiah 9-11", new: "1 Timothy 4" },
+            "10-23": { old: "Jeremiah 12-13", new: "1 Timothy 5" },
+            "10-24": { old: "Jeremiah 14-16", new: "1 Timothy 6" },
+            "10-25": { old: "Jeremiah 17-19", new: "2 Timothy 1" },
+            "10-26": { old: "Jeremiah 20-22", new: "2 Timothy 2" },
+            "10-27": { old: "Jeremiah 23-24", new: "2 Timothy 3" },
+            "10-28": { old: "Jeremiah 25-26", new: "2 Timothy 4" },
+            "10-29": { old: "Jeremiah 27-29", new: "Titus 1" },
+            "10-30": { old: "Jeremiah 30-31", new: "Titus 2" },
+            "10-31": { old: "Jeremiah 32-33", new: "Titus 3" },
+
+            // NOVEMBER (30天)
+            "11-01": { old: "Jeremiah 34-36", new: "Philemon" },
+            "11-02": { old: "Jeremiah 37-39", new: "Hebrews 1" },
+            "11-03": { old: "Jeremiah 40-42", new: "Hebrews 2" },
+            "11-04": { old: "Jeremiah 43-46", new: "Hebrews 3" },
+            "11-05": { old: "Jeremiah 47-48", new: "Hebrews 4" },
+            "11-06": { old: "Jeremiah 49-50", new: "Hebrews 5" },
+            "11-07": { old: "Jeremiah 51-52", new: "Hebrews 6" },
+            "11-08": { old: "Lamentations 1-2", new: "Hebrews 7:1-14" },
+            "11-09": { old: "Lamentations 3-5", new: "Hebrews 7:15-28" },
+            "11-10": { old: "Ezekiel 1-3", new: "Hebrews 8" },
+            "11-11": { old: "Ezekiel 4-6", new: "Hebrews 9" },
+            "11-12": { old: "Ezekiel 7-9", new: "Hebrews 10" },
+            "11-13": { old: "Ezekiel 10-12", new: "Hebrews 11:1-16" },
+            "11-14": { old: "Ezekiel 13-15", new: "Hebrews 11:17-40" },
+            "11-15": { old: "Ezekiel 16", new: "Hebrews 12" },
+            "11-16": { old: "Ezekiel 17-18", new: "Hebrews 13" },
+            "11-17": { old: "Ezekiel 19-20", new: "James 1" },
+            "11-18": { old: "Ezekiel 21-22", new: "James 2" },
+            "11-19": { old: "Ezekiel 23-24", new: "James 3" },
+            "11-20": { old: "Ezekiel 25-26", new: "James 4" },
+            "11-21": { old: "Ezekiel 27-28", new: "James 5" },
+            "11-22": { old: "Ezekiel 29-30", new: "1 Peter 1" },
+            "11-23": { old: "Ezekiel 31-32", new: "1 Peter 2" },
+            "11-24": { old: "Ezekiel 33-34", new: "1 Peter 3" },
+            "11-25": { old: "Ezekiel 35-36", new: "1 Peter 4" },
+            "11-26": { old: "Ezekiel 37-38", new: "1 Peter 5" },
+            "11-27": { old: "Ezekiel 39-40", new: "2 Peter 1" },
+            "11-28": { old: "Ezekiel 41-42", new: "2 Peter 2" },
+            "11-29": { old: "Ezekiel 43-44", new: "2 Peter 3" },
+            "11-30": { old: "Ezekiel 45-46", new: "1 John 1" },
+
+            // DECEMBER (31天)
+            "12-01": { old: "Ezekiel 47-48", new: "1 John 2" },
+            "12-02": { old: "Daniel 1-2", new: "1 John 3" },
+            "12-03": { old: "Daniel 3-4", new: "1 John 4" },
+            "12-04": { old: "Daniel 5-6", new: "1 John 5" },
+            "12-05": { old: "Daniel 7-8", new: "2 John" },
+            "12-06": { old: "Daniel 9-10", new: "3 John" },
+            "12-07": { old: "Daniel 11-12", new: "Jude" },
+            "12-08": { old: "Hosea 1-4", new: "Revelation 1" },
+            "12-09": { old: "Hosea 5-8", new: "Revelation 2:1-11" },
+            "12-10": { old: "Hosea 9-11", new: "Revelation 2:12-29" },
+            "12-11": { old: "Hosea 12-14", new: "Revelation 3" },
+            "12-12": { old: "Joel", new: "Revelation 4" },
+            "12-13": { old: "Amos 1-3", new: "Revelation 5" },
+            "12-14": { old: "Amos 4-6", new: "Revelation 6" },
+            "12-15": { old: "Amos 7-9", new: "Revelation 7" },
+            "12-16": { old: "Obadiah", new: "Revelation 8" },
+            "12-17": { old: "Jonah", new: "Revelation 9" },
+            "12-18": { old: "Micah 1-2", new: "Revelation 10" },
+            "12-19": { old: "Micah 3-5", new: "Revelation 11" },
+            "12-20": { old: "Micah 6-7", new: "Revelation 12" },
+            "12-21": { old: "Nahum", new: "Revelation 13" },
+            "12-22": { old: "Habakkuk", new: "Revelation 14" },
+            "12-23": { old: "Zephaniah", new: "Revelation 15" },
+            "12-24": { old: "Haggai", new: "Revelation 16" },
+            "12-25": { old: "Zechariah 1-3", new: "Revelation 17" },
+            "12-26": { old: "Zechariah 4-6", new: "Revelation 18" },
+            "12-27": { old: "Zechariah 7-9", new: "Revelation 19" },
+            "12-28": { old: "Zechariah 10-12", new: "Revelation 20:1-10" },
+            "12-29": { old: "Zechariah 13-14", new: "Revelation 20:11-21:8" },
+            "12-30": { old: "Malachi 1-2", new: "Revelation 21:9-27" },
+            "12-31": { old: "Malachi 3-4", new: "Revelation 22" }
+        };
+
+        // 中文星期数组
+        const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+        // 解析 YYYY-MM-DD 为本地 Date 对象
+        function parseLocalDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        // 格式化 Date 为 YYYY-MM-DD
+        function toIsoDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 提取 MM-DD 键
+        function getMonthDayKey(dateStr) {
+            const date = parseLocalDate(dateStr);
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${month}-${day}`;
+        }
+
+        // 获取当前日期 (YYYY-MM-DD)
+        function getCurrentDate() {
+            return toIsoDate(new Date());
+        }
+
+        // 格式化日期显示（不含年份）
+        function formatDateDisplay(dateStr) {
+            const date = parseLocalDate(dateStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const weekday = weekdays[date.getDay()];
+            return `${month}月${day}日 ${weekday}`;
+        }
+
+        // 更新显示
+        function updateDisplay(dateStr) {
+            const key = getMonthDayKey(dateStr);
+            const reading = readingPlan[key];
+            if (!reading) {
+                showMessage("该日期没有读经计划数据");
+                return false;
+            }
+
+            document.getElementById('displayDate').textContent = formatDateDisplay(dateStr);
+            document.getElementById('oldTestament').textContent = reading.old;
+            document.getElementById('newTestament').textContent = reading.new;
+
+            const psalmSection = document.getElementById('psalmSection');
+            if (reading.psalm) {
+                psalmSection.style.display = 'block';
+                document.getElementById('psalm').textContent = reading.psalm;
+            } else {
+                psalmSection.style.display = 'none';
+            }
+
+            document.getElementById('datePicker').value = dateStr;
+
+            const todayBadge = document.getElementById('todayBadge');
+            todayBadge.style.display = (dateStr === getCurrentDate()) ? 'inline-block' : 'none';
+
+            return true;
+        }
+
+        // 获取前一天
+        function getPreviousDate(dateStr) {
+            const date = parseLocalDate(dateStr);
+            date.setDate(date.getDate() - 1);
+            return toIsoDate(date);
+        }
+
+        // 获取后一天
+        function getNextDate(dateStr) {
+            const date = parseLocalDate(dateStr);
+            date.setDate(date.getDate() + 1);
+            return toIsoDate(date);
+        }
+
+        // 分享今日读经内容
+        function shareReading() {
+            const dateStr = document.getElementById('datePicker').value;
+            const date = parseLocalDate(dateStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const weekday = weekdays[date.getDay()];
+
+            const reading = readingPlan[getMonthDayKey(dateStr)];
+            if (!reading) {
+                showMessage("该日期没有读经计划数据");
+                return;
+            }
+
+            const lines = [
+                `${month}月${day}日 ${weekday}`,
+                `天天靠主得力`,
+                reading.old,
+                reading.new
+            ];
+            if (reading.psalm) {
+                lines.push(reading.psalm);
+            }
+            const text = lines.join('\n');
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showMessage("读经内容已复制到剪贴板！");
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    fallbackCopyText(text);
+                });
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        // 降级复制方案
+        function fallbackCopyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showMessage("读经内容已复制到剪贴板！");
+            } catch (err) {
+                showMessage("复制失败，请手动复制");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // 显示消息
+        function showMessage(msg) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = msg;
+            messageEl.classList.add('show');
+
+            setTimeout(() => {
+                messageEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentDate = getCurrentDate();
+            if (!updateDisplay(currentDate)) {
+                const year = new Date().getFullYear();
+                updateDisplay(`${year}-01-01`);
+            }
+
+            document.getElementById('datePicker').addEventListener('change', function() {
+                if (this.value) {
+                    updateDisplay(this.value);
+                }
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', function() {
+                const today = getCurrentDate();
+                if (!updateDisplay(today)) {
+                    updateDisplay(`${new Date().getFullYear()}-01-01`);
+                }
+            });
+
+            document.getElementById('prevDay').addEventListener('click', function() {
+                const current = document.getElementById('datePicker').value;
+                updateDisplay(getPreviousDate(current));
+            });
+
+            document.getElementById('nextDay').addEventListener('click', function() {
+                const current = document.getElementById('datePicker').value;
+                updateDisplay(getNextDate(current));
+            });
+
+            document.getElementById('shareBtn').addEventListener('click', shareReading);
+
+            document.addEventListener('keydown', function(e) {
+                const current = document.getElementById('datePicker').value;
+                if (!current) return;
+
+                if (e.key === 'ArrowLeft') {
+                    updateDisplay(getPreviousDate(current));
+                    e.preventDefault();
+                } else if (e.key === 'ArrowRight') {
+                    updateDisplay(getNextDate(current));
+                    e.preventDefault();
+                } else if (e.key === 't' || e.key === 'T') {
+                    updateDisplay(getCurrentDate());
+                    e.preventDefault();
+                } else if (e.key === 's' || e.key === 'S') {
+                    shareReading();
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
